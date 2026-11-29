@@ -1,0 +1,71 @@
+import type {ArraySchemaType} from 'sanity'
+import {describe, expect, it} from 'vitest'
+
+import {getMaxItems, getPreviewLayout, mediaPicker} from './index'
+
+describe('mediaPicker', () => {
+  it('registers the default media array schema type', () => {
+    const plugin = mediaPicker()
+    expect(plugin.name).toBe('media-picker')
+    const types = plugin.schema?.types
+    expect(Array.isArray(types)).toBe(true)
+    const mediaType = Array.isArray(types) ? types[0] : undefined
+    expect(mediaType?.name).toBe('media')
+    expect(mediaType?.type).toBe('array')
+  })
+
+  it('supports a custom type name', () => {
+    const plugin = mediaPicker({name: 'customMedia'})
+    const types = plugin.schema?.types
+    expect(Array.isArray(types) && types[0]?.name).toBe('customMedia')
+  })
+})
+
+describe('getMaxItems', () => {
+  it('reads options.single as 1', () => {
+    const schemaType = {options: {single: true}} as unknown as ArraySchemaType
+    expect(getMaxItems(schemaType)).toBe(1)
+  })
+
+  it('reads options.max', () => {
+    const schemaType = {options: {max: 4}} as unknown as ArraySchemaType
+    expect(getMaxItems(schemaType)).toBe(4)
+  })
+
+  it('detects rule.max(n) from validation rules', () => {
+    const schemaType = {
+      validation: [
+        {
+          _rules: [
+            {flag: 'min', constraint: 1},
+            {flag: 'max', constraint: 2},
+          ],
+        },
+      ],
+    } as unknown as ArraySchemaType
+    expect(getMaxItems(schemaType)).toBe(2)
+  })
+
+  it('returns undefined when no max is configured', () => {
+    const schemaType = {} as unknown as ArraySchemaType
+    expect(getMaxItems(schemaType)).toBeUndefined()
+  })
+})
+
+describe('getPreviewLayout', () => {
+  it('uses detail for 1 to 3 items', () => {
+    expect(getPreviewLayout(1)).toBe('detail')
+    expect(getPreviewLayout(2)).toBe('detail')
+    expect(getPreviewLayout(3)).toBe('detail')
+  })
+
+  it('uses default for 4 to 5 items', () => {
+    expect(getPreviewLayout(4)).toBe('default')
+    expect(getPreviewLayout(5)).toBe('default')
+  })
+
+  it('uses compact for 6+ items', () => {
+    expect(getPreviewLayout(6)).toBe('compact')
+    expect(getPreviewLayout(25)).toBe('compact')
+  })
+})
