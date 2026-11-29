@@ -1,6 +1,6 @@
 {
   "name": "sanity-plugin-media-picker",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "A Sanity Studio media picker plugin.",
   "keywords": [
     "sanity",
