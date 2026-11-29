@@ -2,16 +2,23 @@ import {AddIcon} from '@sanity/icons/Add'
 import {ImageIcon} from '@sanity/icons/Image'
 import {PlayIcon} from '@sanity/icons/Play'
 import {Button, Card, Flex, Stack, Text} from '@sanity/ui'
-import {type ReactElement, useCallback} from 'react'
+import {type ReactElement, useCallback, useMemo} from 'react'
 import type {
   ArrayInputFunctionsProps,
   ArrayOfObjectsInputProps,
   ArraySchemaType,
+  ItemProps,
   RenderPreviewCallbackProps,
   SchemaType,
 } from 'sanity'
 
-import {createKey, getMaxItems, getPreviewLayout} from './rules'
+import {
+  createKey,
+  getMaxItems,
+  getPreviewLayout,
+  isMediaSchemaType,
+  withSortableDisabled,
+} from './rules'
 
 function iconForMember(member: SchemaType) {
   if (member.name === 'image' || member.type?.name === 'image') return ImageIcon
@@ -61,6 +68,13 @@ export function MediaPickerInput(props: ArrayOfObjectsInputProps): ReactElement 
 
   const itemCount = items.length
   const previewLayout = getPreviewLayout(itemCount)
+  const isSingle = getMaxItems(schemaType) === 1
+  // A single-item field has nothing to reorder, so turn sorting off for the list.
+  // Item drag handles are hidden by `MediaPickerItem` (registered by the plugin).
+  const listSchemaType = useMemo(
+    () => (isSingle ? withSortableDisabled(schemaType) : schemaType),
+    [isSingle, schemaType],
+  )
 
   const handleRenderPreview = useCallback(
     (previewProps: RenderPreviewCallbackProps) =>
@@ -87,7 +101,7 @@ export function MediaPickerInput(props: ArrayOfObjectsInputProps): ReactElement 
     return (
       <Stack gap={2}>
         <Card padding={3} radius={2} border tone="default">
-          <Text size={1} muted align="center">
+          <Text size={1} muted>
             Choose media
           </Text>
         </Card>
@@ -112,7 +126,34 @@ export function MediaPickerInput(props: ArrayOfObjectsInputProps): ReactElement 
 
   return renderDefault({
     ...props,
+    schemaType: listSchemaType,
     arrayFunctions: MediaArrayFunctions,
     renderPreview: handleRenderPreview,
   })
+}
+
+/**
+ * Form item middleware: hides the drag handle on items inside a single-item media field
+ * (`rule.max(1)`, `options.max: 1` or `options.single`). Sanity reads `sortable` from the
+ * item's `parentSchemaType`, which comes from form state rather than the input's props,
+ * so it has to be overridden at the item level.
+ */
+export function createMediaPickerItem(typeName: string) {
+  return function MediaPickerItem(props: ItemProps): ReactElement {
+    const {parentSchemaType, renderDefault} = props
+    const shouldDisable =
+      parentSchemaType !== undefined &&
+      isMediaSchemaType(parentSchemaType, typeName) &&
+      getMaxItems(parentSchemaType as ArraySchemaType) === 1
+
+    const itemProps = useMemo(
+      () =>
+        shouldDisable
+          ? {...props, parentSchemaType: withSortableDisabled(parentSchemaType as ArraySchemaType)}
+          : props,
+      [parentSchemaType, props, shouldDisable],
+    )
+
+    return renderDefault(itemProps as ItemProps)
+  }
 }
