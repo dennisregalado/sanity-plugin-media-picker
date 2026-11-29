@@ -1,5 +1,6 @@
 import {definePlugin} from 'sanity'
 
+import {createMediaPickerItem} from './input'
 import {createMediaSchemaType, type MediaPickerPluginOptions} from './schema'
 
 /**
@@ -25,13 +26,28 @@ import {createMediaSchemaType, type MediaPickerPluginOptions} from './schema'
  * })
  * ```
  */
-export const mediaPicker = definePlugin<MediaPickerPluginOptions | void>((options) => ({
-  name: 'media-picker',
-  schema: {
-    types: [createMediaSchemaType(options ?? undefined)],
-  },
-}))
+export const mediaPicker = definePlugin<MediaPickerPluginOptions | void>((options) => {
+  const schemaType = createMediaSchemaType(options ?? undefined)
+  return {
+    name: 'media-picker',
+    schema: {
+      types: [schemaType],
+    },
+    form: {
+      components: {
+        // Hides the drag handle on items in single-item media fields
+        item: createMediaPickerItem(schemaType.name),
+      },
+    },
+  }
+})
 
-export {MediaPickerInput} from './input'
-export {createKey, getMaxItems, getPreviewLayout} from './rules'
+export {createMediaPickerItem, MediaPickerInput} from './input'
+export {
+  createKey,
+  getMaxItems,
+  getPreviewLayout,
+  isMediaSchemaType,
+  withSortableDisabled,
+} from './rules'
 export {createMediaSchemaType, defaultImageMember, type MediaPickerPluginOptions} from './schema'

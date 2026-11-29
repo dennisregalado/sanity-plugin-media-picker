@@ -1,7 +1,13 @@
 import type {ArraySchemaType} from 'sanity'
 import {describe, expect, it} from 'vitest'
 
-import {getMaxItems, getPreviewLayout, mediaPicker} from './index'
+import {
+  getMaxItems,
+  getPreviewLayout,
+  isMediaSchemaType,
+  mediaPicker,
+  withSortableDisabled,
+} from './index'
 
 describe('mediaPicker', () => {
   it('registers the default media array schema type', () => {
@@ -18,6 +24,11 @@ describe('mediaPicker', () => {
     const plugin = mediaPicker({name: 'customMedia'})
     const types = plugin.schema?.types
     expect(Array.isArray(types) && types[0]?.name).toBe('customMedia')
+  })
+
+  it('registers a form item component', () => {
+    const plugin = mediaPicker()
+    expect(typeof plugin.form?.components?.item).toBe('function')
   })
 })
 
@@ -67,5 +78,29 @@ describe('getPreviewLayout', () => {
   it('uses compact for 6+ items', () => {
     expect(getPreviewLayout(6)).toBe('compact')
     expect(getPreviewLayout(25)).toBe('compact')
+  })
+})
+
+describe('isMediaSchemaType', () => {
+  it('matches the type itself and field types that extend it', () => {
+    const media = {name: 'media'}
+    const field = {name: 'heroMedia', type: media}
+    expect(isMediaSchemaType(media as never, 'media')).toBe(true)
+    expect(isMediaSchemaType(field as never, 'media')).toBe(true)
+    expect(isMediaSchemaType({name: 'gallery', type: {name: 'array'}} as never, 'media')).toBe(
+      false,
+    )
+  })
+})
+
+describe('withSortableDisabled', () => {
+  it('sets options.sortable to false and keeps other options', () => {
+    const schemaType = {
+      name: 'media',
+      options: {direction: 'vertical'},
+    } as unknown as ArraySchemaType
+    const result = withSortableDisabled(schemaType)
+    expect(result.options).toEqual({direction: 'vertical', sortable: false})
+    expect(schemaType.options).toEqual({direction: 'vertical'})
   })
 })

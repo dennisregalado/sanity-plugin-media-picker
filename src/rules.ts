@@ -1,4 +1,4 @@
-import type {ArraySchemaType, GeneralPreviewLayoutKey} from 'sanity'
+import type {ArraySchemaType, GeneralPreviewLayoutKey, SchemaType} from 'sanity'
 
 interface RuleSpec {
   flag?: string
@@ -56,4 +56,20 @@ export function getPreviewLayout(itemCount: number): GeneralPreviewLayoutKey {
   if (itemCount <= 3) return 'detail'
   if (itemCount <= 5) return 'default'
   return 'compact'
+}
+
+/** True when `schemaType` is (or extends) the registered media array type `typeName`. */
+export function isMediaSchemaType(schemaType: SchemaType, typeName: string): boolean {
+  let current: SchemaType | undefined = schemaType
+  while (current) {
+    if (current.name === typeName) return true
+    current = current.type
+  }
+  return false
+}
+
+/** Returns a copy of an array schema type with `options.sortable` set to `false`. */
+export function withSortableDisabled<T extends ArraySchemaType>(schemaType: T): T {
+  if (schemaType.options?.sortable === false) return schemaType
+  return {...schemaType, options: {...schemaType.options, sortable: false}}
 }

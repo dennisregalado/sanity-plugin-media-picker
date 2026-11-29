@@ -6,6 +6,7 @@ A Sanity Studio `media` array field plugin with a unified single/multi picker UI
 
 - **Unified empty state** with full-width, side-by-side buttons for every allowed media type (e.g. **Add Image** / **Add Video**).
 - **Single & multi aware:** automatically reads `validation: (rule) => rule.max(n)`, `options.max`, or `options.single` and hides add buttons once the limit is reached.
+- **No drag handle on single fields:** when a field allows only one item, the reorder handle is hidden since there is nothing to sort.
 - **Adaptive preview density:**
   - `1–3` items → `detail` (73×73)
   - `4–5` items → `default` (33×33)
