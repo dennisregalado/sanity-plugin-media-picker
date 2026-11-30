@@ -71,6 +71,14 @@ bun run test
 bun run build
 ```
 
+### Releasing
+
+Releases are automated from [Conventional Commit](https://www.conventionalcommits.org) PR titles (`feat:`, `fix:`, `chore:` …):
+
+1. Merging to `main` makes [release-please](https://github.com/googleapis/release-please) open or update a release PR that bumps `package.json` and `CHANGELOG.md`. While below 1.0, `feat` bumps the minor version, `fix` the patch, and breaking changes the minor.
+2. Merging the release PR tags `v<version>` and creates the GitHub release.
+3. The **Publish** workflow sees the new version on `main` and publishes it to npm with provenance via trusted publishing. To retry a failed publish, run **Publish** from the Actions tab.
+
 ## License
 
 [MIT](LICENSE)

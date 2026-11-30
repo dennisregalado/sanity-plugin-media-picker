@@ -1,8 +1,10 @@
 name: Publish
 
 # Every push to main publishes the version in package.json to npm, unless that version is
-# already on npm (so merges without a version bump do nothing). It then tags v<version> and
-# creates a GitHub release. Run it by hand from the Actions tab to retry a failed publish.
+# already on npm (so merges without a version bump do nothing). Versions are bumped by merging
+# the release PR that release-please.yml maintains; that also tags v<version> and creates the
+# GitHub release. This workflow only creates the release if it is still missing (for example
+# when re-run by hand from the Actions tab to retry a failed publish).
 #
 # npm trusts this workflow directly (trusted publishing): no token or 2FA code is needed.
 # Set up once on npmjs.com: package Settings > Trusted publishing > GitHub Actions,
@@ -64,6 +66,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.version.outputs.version }}
         run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION already exists."
+            exit 0
+          fi
           prerelease=""
           case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
           gh release create "v$VERSION" --generate-notes --target "$GITHUB_SHA" $prerelease
