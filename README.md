@@ -73,11 +73,8 @@ bun run build
 
 ### Releasing
 
-Releases are automated from [Conventional Commit](https://www.conventionalcommits.org) PR titles (`feat:`, `fix:`, `chore:` …):
-
-1. Merging to `main` makes [release-please](https://github.com/googleapis/release-please) open or update a release PR that bumps `package.json` and `CHANGELOG.md`. While below 1.0, `feat` bumps the minor version, `fix` the patch, and breaking changes the minor.
-2. Merging the release PR tags `v<version>` and creates the GitHub release.
-3. The **Publish** workflow sees the new version on `main` and publishes it to npm with provenance via trusted publishing. To retry a failed publish, run **Publish** from the Actions tab.
+1. Bump `"version"` in `package.json` in your PR.
+2. Merge it to `main`. The **Publish** workflow publishes that version to npm with provenance via trusted publishing, then tags `v<version>` and creates a GitHub release. Merges without a version bump publish nothing. Prerelease versions (e.g. `1.0.0-beta.1`) publish under the `next` dist-tag. To retry a failed publish, run **Publish** from the Actions tab.
 
 ## License
 
