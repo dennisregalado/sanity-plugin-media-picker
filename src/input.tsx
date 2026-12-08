@@ -27,6 +27,19 @@ import {
  */
 const MediaItemCountContext = createContext<number | undefined>(undefined)
 
+/**
+ * Evens out the spacing around a single item's media. Studio's `detail` preview has 8px padding
+ * on every side, but its fixed height equals the media size, so the top and bottom padding
+ * collapse while the left padding stays: the media sits 13px from the item's left edge and 5px
+ * from its top and bottom. That's hidden behind the drag handle when there are several items,
+ * but looks lopsided on a lone item, so for one item the left padding goes.
+ *
+ * `detail-preview` is Studio markup, not public API. If Studio renames it, this rule stops
+ * matching and the preview keeps Studio's default spacing.
+ */
+const SINGLE_ITEM_STYLE_ID = 'sanity-plugin-media-picker-single-item'
+const SINGLE_ITEM_CSS = `[data-media-picker-single-item] [data-testid="detail-preview"]{padding-left:0}`
+
 function iconForMember(member: SchemaType) {
   if (member.name === 'image' || member.type?.name === 'image') return ImageIcon
   if (member.name === 'video' || member.name === 'mux.video') return PlayIcon
@@ -134,12 +147,18 @@ export function MediaPickerInput(props: ArrayOfObjectsInputProps): ReactElement 
 
   return (
     <MediaItemCountContext.Provider value={itemCount}>
-      {renderDefault({
-        ...props,
-        schemaType: listSchemaType,
-        arrayFunctions: MediaArrayFunctions,
-        renderPreview: handleRenderPreview,
-      })}
+      {/* React hoists this into <head> once, however many media fields render it. */}
+      <style href={SINGLE_ITEM_STYLE_ID} precedence="default">
+        {SINGLE_ITEM_CSS}
+      </style>
+      <div data-media-picker-single-item={itemCount === 1 ? '' : undefined}>
+        {renderDefault({
+          ...props,
+          schemaType: listSchemaType,
+          arrayFunctions: MediaArrayFunctions,
+          renderPreview: handleRenderPreview,
+        })}
+      </div>
     </MediaItemCountContext.Provider>
   )
 }
