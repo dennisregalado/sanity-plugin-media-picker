@@ -48,6 +48,7 @@ export {
   getMaxItems,
   getPreviewLayout,
   isMediaSchemaType,
+  shouldDisableSorting,
   withSortableDisabled,
 } from './rules'
 export {createMediaSchemaType, defaultImageMember, type MediaPickerPluginOptions} from './schema'

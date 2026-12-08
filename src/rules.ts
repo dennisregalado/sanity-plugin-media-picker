@@ -68,6 +68,14 @@ export function isMediaSchemaType(schemaType: SchemaType, typeName: string): boo
   return false
 }
 
+/**
+ * True when a media field has nothing to reorder: it holds at most one item, or it only
+ * allows one (`rule.max(1)`, `options.max: 1` or `options.single`).
+ */
+export function shouldDisableSorting(schemaType: ArraySchemaType, itemCount: number): boolean {
+  return itemCount <= 1 || getMaxItems(schemaType) === 1
+}
+
 /** Returns a copy of an array schema type with `options.sortable` set to `false`. */
 export function withSortableDisabled<T extends ArraySchemaType>(schemaType: T): T {
   if (schemaType.options?.sortable === false) return schemaType

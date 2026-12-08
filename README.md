@@ -6,18 +6,29 @@ A Sanity Studio `media` array field plugin with a unified single/multi picker UI
 
 - **Unified empty state** with full-width, side-by-side buttons for every allowed media type (e.g. **Add Image** / **Add Video**).
 - **Single & multi aware:** automatically reads `validation: (rule) => rule.max(n)`, `options.max`, or `options.single` and hides add buttons once the limit is reached.
-- **No drag handle on single fields:** when a field allows only one item, the reorder handle is hidden since there is nothing to sort.
+- **No drag handle when there is nothing to sort:** the reorder handle is hidden while a field holds a single item, and on fields that allow only one item.
 - **Adaptive preview density:**
   - `1–3` items → `detail` (73×73)
   - `4–5` items → `default` (33×33)
   - `6+` items → `compact` (25×25)
 - **Configurable members:** defaults to Sanity `image` (with hotspot + `altText`) and `video`, or pass your own `of` array members.
 
+## Compatibility
+
+| Plugin version    | Sanity Studio        | React     | Node.js                    |
+| ----------------- | -------------------- | --------- | -------------------------- |
+| `0.3.x` and later | v7 (`sanity@^7.0.0`) | `^19.3.1` | `>=22.21`                  |
+| `0.2.x`           | v6                   | 18 or 19  | `>=20.19 <22` or `>=22.12` |
+
+Studio v7 only: on Studio v6, install `sanity-plugin-media-picker@0.2`.
+
 ## Installation
 
 ```sh
 bun add sanity-plugin-media-picker
 ```
+
+`@sanity/ui` and `@sanity/icons` are peer dependencies and come with `sanity`, so you don't need to install them yourself.
 
 ## Usage
 

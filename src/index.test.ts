@@ -6,6 +6,7 @@ import {
   getPreviewLayout,
   isMediaSchemaType,
   mediaPicker,
+  shouldDisableSorting,
   withSortableDisabled,
 } from './index'
 
@@ -90,6 +91,25 @@ describe('isMediaSchemaType', () => {
     expect(isMediaSchemaType({name: 'gallery', type: {name: 'array'}} as never, 'media')).toBe(
       false,
     )
+  })
+})
+
+describe('shouldDisableSorting', () => {
+  const multi = {options: {max: 4}} as unknown as ArraySchemaType
+  const single = {options: {single: true}} as unknown as ArraySchemaType
+
+  it('disables sorting when the field holds one item or none', () => {
+    expect(shouldDisableSorting(multi, 0)).toBe(true)
+    expect(shouldDisableSorting(multi, 1)).toBe(true)
+  })
+
+  it('keeps sorting when a multi-item field holds two or more items', () => {
+    expect(shouldDisableSorting(multi, 2)).toBe(false)
+    expect(shouldDisableSorting({} as unknown as ArraySchemaType, 5)).toBe(false)
+  })
+
+  it('always disables sorting on a field that only allows one item', () => {
+    expect(shouldDisableSorting(single, Infinity)).toBe(true)
   })
 })
 
