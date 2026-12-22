@@ -15,12 +15,11 @@ A Sanity Studio `media` array field plugin with a unified single/multi picker UI
 
 ## Compatibility
 
-| Plugin version    | Sanity Studio        | React     | Node.js                    |
-| ----------------- | -------------------- | --------- | -------------------------- |
-| `0.3.x` and later | v7 (`sanity@^7.0.0`) | `^19.3.1` | `>=22.21`                  |
-| `0.2.x`           | v6                   | 18 or 19  | `>=20.19 <22` or `>=22.12` |
-
-Studio v7 only: on Studio v6, install `sanity-plugin-media-picker@0.2`.
+| Plugin version | Sanity Studio                                | React     | Node.js                    |
+| -------------- | -------------------------------------------- | --------- | -------------------------- |
+| After `0.3.0`  | v6.27+ and v7 (`sanity@^6.27.0 \|\| ^7.0.0`) | `^19.2.2` | `>=22.12`                  |
+| `0.3.0`        | v7 (`sanity@^7.0.0`)                         | `^19.3.1` | `>=22.21`                  |
+| `0.2.x`        | v6                                           | 18 or 19  | `>=20.19 <22` or `>=22.12` |
 
 ## Installation
 
@@ -28,7 +27,7 @@ Studio v7 only: on Studio v6, install `sanity-plugin-media-picker@0.2`.
 bun add sanity-plugin-media-picker
 ```
 
-`@sanity/ui` and `@sanity/icons` are peer dependencies and come with `sanity`, so you don't need to install them yourself.
+`@sanity/ui` and `@sanity/icons` are dependencies of the plugin, on the same major versions as `sanity`, so you don't need to install them yourself.
 
 ## Usage
 
